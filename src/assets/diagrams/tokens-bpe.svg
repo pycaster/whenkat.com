@@ -1,0 +1,19 @@
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <g filter="url(#zwob)">
+    <rect x="20" y="30" width="40" height="34" class="ln"/><rect x="60" y="30" width="40" height="34" class="ln"/><rect x="100" y="30" width="40" height="34" class="ln"/><rect x="140" y="30" width="40" height="34" class="ln"/><rect x="180" y="30" width="40" height="34" class="ln"/>
+    <rect x="20" y="84" width="80" height="34" class="thick"/><rect x="100" y="84" width="40" height="34" class="ln"/><rect x="140" y="84" width="40" height="34" class="ln"/><rect x="180" y="84" width="40" height="34" class="ln"/>
+    <rect x="20" y="138" width="120" height="34" class="thick"/><rect x="140" y="138" width="40" height="34" class="ln"/><rect x="180" y="138" width="40" height="34" class="ln"/>
+    <rect x="20" y="192" width="120" height="34" class="ln"/><rect x="140" y="192" width="80" height="34" class="thick"/>
+  </g>
+  <text x="20" y="18" class="q sm">toy example</text>
+  <text x="40" y="53" text-anchor="middle">l</text><text x="80" y="53" text-anchor="middle">o</text><text x="120" y="53" text-anchor="middle">w</text><text x="160" y="53" text-anchor="middle">e</text><text x="200" y="53" text-anchor="middle">r</text>
+  <text x="240" y="53" class="q">start: one per byte</text>
+  <text x="60" y="107" text-anchor="middle">lo</text><text x="120" y="107" text-anchor="middle">w</text><text x="160" y="107" text-anchor="middle">e</text><text x="200" y="107" text-anchor="middle">r</text>
+  <text x="240" y="107">merge l + o</text>
+  <text x="80" y="161" text-anchor="middle">low</text><text x="160" y="161" text-anchor="middle">e</text><text x="200" y="161" text-anchor="middle">r</text>
+  <text x="240" y="161">merge lo + w</text>
+  <text x="80" y="215" text-anchor="middle">low</text><text x="180" y="215" text-anchor="middle">er</text>
+  <text x="240" y="215">merge e + r</text>
+  <text x="20" y="260">repeat until the list is full</text>
+  <text x="20" y="286" class="q sm">the most common pair always merges next</text>
+</svg>

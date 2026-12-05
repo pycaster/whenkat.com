@@ -1,0 +1,20 @@
+<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
+  <g filter="url(#zwob)">
+    <rect x="20" y="20" width="220" height="210" class="ln"/>
+    <path d="M105 20 V230" class="ln"/>
+    <path d="M20 50 H240" class="ln"/>
+    <path d="M20 80 H240 M20 110 H240 M20 140 H240 M20 170 H240 M20 200 H240" class="lq"/>
+    <path d="M252 50 q10 0 10 10 V130 q0 10 10 10 q-10 0 -10 10 V220 q0 10 -10 10" class="ln"/>
+  </g>
+  <text x="62" y="42" text-anchor="middle">ID</text><text x="120" y="42">piece</text>
+  <text x="62" y="72" text-anchor="middle" class="q">…</text><text x="120" y="72" class="q">…</text>
+  <text x="62" y="102" text-anchor="middle">14556</text><text x="120" y="102">hello</text>
+  <text x="62" y="132" text-anchor="middle">23066</text><text x="120" y="132">␣hello</text>
+  <text x="62" y="162" text-anchor="middle">149262</text><text x="120" y="162">ం</text>
+  <text x="62" y="192" text-anchor="middle">181122</text><text x="120" y="192">nij</text>
+  <text x="62" y="222" text-anchor="middle" class="q">…</text><text x="120" y="222" class="q">…</text>
+  <text x="280" y="130" class="big">248,320</text>
+  <text x="280" y="154">rows</text>
+  <text x="280" y="190" class="q sm">an ID is just</text>
+  <text x="280" y="210" class="q sm">a row number</text>
+</svg>
