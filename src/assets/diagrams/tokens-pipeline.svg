@@ -1,0 +1,16 @@
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <g filter="url(#zwob)">
+    <path d="M200 44 V72" class="ln" marker-end="url(#zah)"/>
+    <rect x="110" y="80" width="180" height="44" class="ln"/>
+    <path d="M200 128 V156" class="ln" marker-end="url(#zah)"/>
+    <rect x="90" y="164" width="120" height="40" class="ln"/>
+    <rect x="210" y="164" width="90" height="40" class="ln"/>
+    <path d="M90 212 q0 10 10 10 H187 q8 0 8 10 q0 -10 8 -10 H290 q10 0 10 -10" class="ln"/>
+  </g>
+  <text x="200" y="32" text-anchor="middle" class="big">"whenkat"</text>
+  <text x="200" y="108" text-anchor="middle">tokenizer</text>
+  <text x="150" y="190" text-anchor="middle">9033</text>
+  <text x="255" y="190" text-anchor="middle">32637</text>
+  <text x="200" y="258" text-anchor="middle">this is all the</text>
+  <text x="200" y="282" text-anchor="middle">model ever sees</text>
+</svg>

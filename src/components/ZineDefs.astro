@@ -1,0 +1,66 @@
+---
+// Shared pen filter, arrowhead and paper styling for ZineSection figures.
+// Place once near the top of an MDX article that uses ZineSection.
+---
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+	<defs>
+		<filter id="zwob" x="-5%" y="-5%" width="110%" height="110%">
+			<feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" />
+			<feDisplacementMap in="SourceGraphic" scale="2.2" />
+		</filter>
+		<marker id="zah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M1 1L9 5L1 9" style="fill:none;stroke:#141414;stroke-width:2;stroke-linecap:round;stroke-linejoin:round" />
+		</marker>
+	</defs>
+</svg>
+
+<style is:global>
+	@import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap');
+
+	.zine-page {
+		background: #fbfaf6;
+		border: 1px solid #d9d6cb;
+		border-radius: 4px;
+		padding: 14px 14px 10px;
+		transform: rotate(0.4deg);
+	}
+	.zine-section:nth-of-type(even) .zine-page {
+		transform: rotate(-0.4deg);
+	}
+	.zine-page svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.zine-page text {
+		font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+		font-size: 19px;
+		fill: #141414;
+	}
+	.zine-page .q { fill: #85847e; }
+	.zine-page .big { font-size: 27px; }
+	.zine-page .sm { font-size: 16px; }
+	.zine-page .ln {
+		fill: none;
+		stroke: #141414;
+		stroke-width: 2.4;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.zine-page .lq {
+		fill: none;
+		stroke: #a3a198;
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+	.zine-page .thick {
+		fill: none;
+		stroke: #141414;
+		stroke-width: 4.2;
+		stroke-linejoin: round;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.zine-page { transform: none !important; }
+	}
+</style>

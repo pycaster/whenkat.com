@@ -1,0 +1,57 @@
+---
+// An article section with a hand-drawn zine page beside it.
+// On wide screens the page sticks in view while its section scrolls past.
+// On narrow screens it sits after the section's text.
+// Needs <ZineDefs /> once in the article.
+interface Props {
+	svg: string;
+	label: string;
+	caption?: string;
+}
+const { svg, label, caption } = Astro.props;
+---
+
+<section class="zine-section">
+	<div class="zine-text"><slot /></div>
+	<figure class="zine-figure">
+		<div class="zine-page" role="img" aria-label={label} set:html={svg} />
+		{caption && <figcaption>{caption}</figcaption>}
+	</figure>
+</section>
+
+<style>
+	.zine-section {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+		gap: 40px;
+		align-items: start;
+	}
+	.zine-text :global(> :first-child) {
+		margin-top: 0;
+	}
+	.zine-section + .zine-section {
+		margin-top: 45px;
+	}
+	.zine-figure {
+		position: sticky;
+		top: 32px;
+		margin: 6px 0 0;
+	}
+	figcaption {
+		margin-top: 10px;
+		font-family: 'IBM Plex Mono', monospace;
+		font-size: 12px;
+		line-height: 1.5;
+		color: var(--muted);
+	}
+	@media (max-width: 860px) {
+		.zine-section {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 20px;
+		}
+		.zine-figure {
+			position: static;
+			max-width: 420px;
+		}
+	}
+</style>

@@ -1,0 +1,124 @@
+---
+title: 'Tokens and how they are changing our lives'
+description: 'I ask a model now where I used to search. Every question goes in as tokens and comes back as tokens. So I asked my own server what a token is, and found a 1994 compression trick at the bottom of it.'
+pubDate: 'Dec 04 2026'
+---
+
+import ZineDefs from '../../components/ZineDefs.astro';
+import ZineSection from '../../components/ZineSection.astro';
+import pipeline from '../../assets/diagrams/tokens-pipeline.svg?raw';
+import bytes from '../../assets/diagrams/tokens-bytes.svg?raw';
+import history from '../../assets/diagrams/tokens-history.svg?raw';
+import bpe from '../../assets/diagrams/tokens-bpe.svg?raw';
+import vocab from '../../assets/diagrams/tokens-vocab.svg?raw';
+import packets from '../../assets/diagrams/tokens-packets.svg?raw';
+
+<ZineDefs />
+
+<ZineSection svg={pipeline} label="The word whenkat goes through the tokenizer and comes out as two numbers, 9033 and 32637" caption="The tokenizer turns text into numbers. The model only ever sees the numbers.">
+
+LLMs have changed how we use information and computers. I rarely search the web anymore. Unless I need news or something happening right now, I just ask a model.
+
+Every one of those questions takes the same path. My words go in as tokens. The answer comes back as tokens. I had been doing this every day without knowing what a token actually is. Looking under the covers turned out to be fascinating.
+
+I recently moved the model in my homelab to Qwen4-35B-A3B. It ran much faster than the model before it. When I tried to explain why, I realised I couldn't explain what a model does in a way that satisfied me.
+
+So I started at the very beginning. Before a model does anything clever, it has to read what you typed. It turns out it never reads what you typed.
+
+## A model reads tokens
+
+A model reads **tokens**. A token is a small piece of text, and the model only sees its number.
+
+A separate step called the **tokenizer** does the conversion. It cuts your text into pieces. It looks each piece up in a fixed list called the **vocabulary**. A piece's position in that list is its **token ID**.
+
+The closest thing I know is a wire protocol. Before a request leaves my machine, its text is encoded into bytes the other side understands. The tokenizer does the same job for the model. The model reads IDs and writes IDs. At the end, the tokenizer turns the IDs back into text.
+
+</ZineSection>
+
+<ZineSection svg={bytes} label="The Telugu word నిజం: 4 characters, 12 UTF-8 bytes, grouped into three tokens; the first token merges the consonant and its vowel sign, and token counts for hello, space hello and nijam" caption="Real output from Qwen4's tokenizer. The bytes are the word's UTF-8 encoding.">
+
+## I asked my own server
+
+The llama.cpp server has a tokenize endpoint, so I could watch this happen on my own hardware.
+
+```bash
+curl -s localhost:8080/tokenize \
+  -H 'Content-Type: application/json' \
+  -d '{"content": "hello", "with_pieces": true}'
+```
+
+"hello" came back as one token, ID 14556. " hello" with a leading space came back as a different token, ID 23066. The space is part of the piece.
+
+Then I tried nijam, which is Telugu for truth, written in English letters. It came back as two pieces: nij and am.
+
+Even this blog's name, whenkat, splits into two pieces: when and kat.
+
+Then I wrote nijam in Telugu script, నిజం. It came back as three tokens. That word is 12 bytes in UTF-8, and the tokenizer had grouped those bytes into three pieces it already knew.
+
+The first piece is the best part. ని is two Telugu characters: the consonant న and the vowel sign ి. Each one has its own token, 149361 and 148657. The pair showed up together so often that it earned a third token of its own, 155551. That is 6 bytes in one token.
+
+That was the moment it clicked. The tokenizer doesn't know words. It knows byte patterns. Some patterns earned a single entry in its list. Others have to be built from smaller ones.
+
+</ZineSection>
+
+<ZineSection svg={history} label="Three ways to split whenkat: as a whole word it becomes unknown, as characters it takes seven tokens, as byte-pair pieces it takes two" caption="Three ways to split the same word. The pieces row is Qwen4's real split.">
+
+## How we ended up with pieces
+
+Why pieces at all? The two obvious answers both break.
+
+Whole words were the first idea. Older translation systems kept a fixed list of known words. A word outside the list became a single "unknown" marker. A new product name, a typo or a made-up word like whenkat simply disappeared.
+
+Single characters fix that, because every word is made of characters. But now every word costs many tokens. A model does work for every token it reads and writes, so long sequences get slow.
+
+Pieces sit in between. Common words get one piece. Rare words are built from a few. Nothing is ever unknown.
+
+My favourite part is where the method came from. In 1994, Philip Gage published [a data compression algorithm](https://en.wikipedia.org/wiki/Byte-pair_encoding) called byte-pair encoding. It found the most common pair of neighbouring bytes and replaced it with one unused byte, over and over.
+
+Language models later reused the same merge loop to build vocabularies of word pieces. GPT-2 ran it on raw bytes instead of characters. Starting from all 256 possible bytes means any input can be written down, in any language or script. GPT-2's list had [50,257 entries](https://huggingface.co/openai-community/gpt2/blob/main/config.json). Qwen4's has [248,320](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/config.json).
+
+</ZineSection>
+
+<ZineSection svg={bpe} label="A toy byte-pair encoding run on the word lower: l and o merge, then lo and w, then e and r" caption="A toy run. Real tokenizers learn their merges from a huge sample of text.">
+
+## How the list gets built
+
+Building the vocabulary is a loop, and it's easy to picture.
+
+Start with every byte as its own piece. Count every pair of pieces that sit side by side across a huge sample of text. Merge the most common pair into a new piece and add it to the list. Repeat until the list reaches its planned size.
+
+So "rare" means rare in that sample, not in a dictionary. "hello" was common enough to earn its own entry. whenkat, the name of this blog, wasn't. It is built from when and kat.
+
+The list is built once, before the model is trained. After that it never changes.
+
+</ZineSection>
+
+<ZineSection svg={vocab} label="The vocabulary as a two-column table of IDs and pieces, 248,320 rows long" caption="Real IDs from Qwen4's vocabulary.">
+
+## The list is tied to the model
+
+The vocabulary ships inside the model file. It is plain metadata, a table from piece to ID. It is not part of the numbers the model learned in training.
+
+The model is still tied to it. The model's first step uses each ID as a row number into a table of learned numbers. Its last step scores every entry in the list to pick the next token. Pair a model with a different vocabulary and every ID points at the wrong row.
+
+That is also why a token ID means nothing on its own. It is an address, like a row number in a table.
+
+</ZineSection>
+
+<ZineSection svg={packets} label="Context, speed and cost are all counted in tokens; nijam takes 2 tokens and నిజం takes 3" caption="Tokens are the unit everything is measured in.">
+
+## Everything is counted in tokens
+
+Once I saw this, a lot of numbers I had been reading made sense. Context length is counted in tokens. Speed is counted in tokens per second. Hosted models bill per token.
+
+A token is the model's unit of work, the way a packet is for a network. Each token takes room in the model's memory while you chat. Each token it writes costs one full pass through the model.
+
+It also means the same word doesn't cost the same in every script. nijam took two tokens. నిజం took three. Text that was rarer in the sample gets split into more pieces, so it can take more tokens to say the same thing.
+
+</ZineSection>
+
+## Try it yourself
+
+If you run llama.cpp, the tokenize call above takes a minute. Try your name, a typo, a line of code or a word in your own language. Count the pieces.
+
+What stays with me is how plain this first step is. It is a lookup table, built with a compression trick from 1994. Every question I now ask instead of searching starts right there.

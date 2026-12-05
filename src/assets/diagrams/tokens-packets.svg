@@ -1,0 +1,13 @@
+<svg viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg">
+  <g filter="url(#zwob)">
+    <rect x="20" y="10" width="360" height="120" class="ln"/>
+    <path d="M118 10 V130" class="ln"/>
+    <path d="M20 50 H380 M20 90 H380" class="lq"/>
+  </g>
+  <text x="34" y="37">context</text><text x="132" y="37">tokens that fit</text>
+  <text x="34" y="77">speed</text><text x="132" y="77">tokens per second</text>
+  <text x="34" y="117">cost</text><text x="132" y="117">paid per token</text>
+  <text x="20" y="170" class="q">same word, two scripts:</text>
+  <text x="20" y="198">nijam</text><text x="150" y="198">2 tokens</text>
+  <text x="20" y="226">నిజం</text><text x="150" y="226">3 tokens</text>
+</svg>
