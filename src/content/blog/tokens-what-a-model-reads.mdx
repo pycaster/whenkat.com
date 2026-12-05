@@ -75,9 +75,7 @@ Pieces sit in between. Common words get one piece. Rare words are built from a f
 
 My favourite part is where the method came from. In 1994, Philip Gage published [a data compression algorithm](https://en.wikipedia.org/wiki/Byte-pair_encoding) called byte-pair encoding. It found the most common pair of neighbouring bytes and replaced it with one unused byte, over and over.
 
-Two decades later, Rico Sennrich, Barry Haddow and Alexandra Birch [adapted it for machine translation](https://aclanthology.org/P16-1162/). They didn't use the merges to shrink files. They used them to build a vocabulary of word pieces.
-
-Then GPT-2 ran the same idea on raw bytes instead of characters. Starting from all 256 possible bytes means any input can be written down, in any language or script. GPT-2's list had [50,257 entries](https://huggingface.co/openai-community/gpt2/blob/main/config.json). Qwen4's has [248,320](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/config.json).
+Language models later reused the same merge loop to build vocabularies of word pieces. GPT-2 ran it on raw bytes instead of characters. Starting from all 256 possible bytes means any input can be written down, in any language or script. GPT-2's list had [50,257 entries](https://huggingface.co/openai-community/gpt2/blob/main/config.json). Qwen4's has [248,320](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/config.json).
 
 </ZineSection>
 
