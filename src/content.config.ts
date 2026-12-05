@@ -13,6 +13,8 @@ const blog = defineCollection({
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
 			heroImage: z.optional(image()),
+			// Link-card image for social previews only; not shown in the article.
+			socialImage: z.optional(image()),
 			series: z.string().optional(),
 			seriesOrder: z.number().optional(),
 		}),
