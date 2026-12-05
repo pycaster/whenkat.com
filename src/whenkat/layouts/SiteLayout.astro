@@ -36,7 +36,11 @@ const imageURL = socialImage && origin ? new URL(socialImage, origin).href : soc
     <meta property="og:type" content={type} />
     {canonicalURL && <meta property="og:url" content={canonicalURL} />}
     {imageURL && <meta property="og:image" content={imageURL} />}
+    <meta property="og:site_name" content={site.name} />
     <meta name="twitter:card" content={imageURL ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {imageURL && <meta name="twitter:image" content={imageURL} />}
     <slot name="head" />
   </head>
   <body>

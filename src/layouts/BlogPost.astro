@@ -9,12 +9,12 @@ type Props = CollectionEntry<'blog'>['data'] & {
   prev?: { id: string; title: string };
   next?: { id: string; title: string };
 };
-const { title, description, pubDate, updatedDate, heroImage, series, prev, next } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, socialImage, series, prev, next } = Astro.props;
 const neighbor = (post: Props['prev']) => post && ({
   title: post.title, href: `/blog/${post.id}/`,
 });
 ---
-<PostLayout title={title} description={description} date={pubDate} socialImage={heroImage?.src}
+<PostLayout title={title} description={description} date={pubDate} socialImage={socialImage?.src ?? heroImage?.src}
   series={series} previous={neighbor(prev)} next={neighbor(next)}>
   {updatedDate && <meta slot="head" property="article:modified_time" content={updatedDate.toISOString()} />}
   {updatedDate && <p class="mono">Last updated on {dateLabel(updatedDate)}</p>}
