@@ -89,19 +89,17 @@ This repository owns the website source and container build. Infrastructure and
 Argo CD manifests remain in a separate private repository. The domain, Kubernetes
 hosting, tunnel, and gateway do not move with this source extraction.
 
-`.github/workflows/site.yaml` validates the version, builds Astro, and builds the
-container on pull requests and pushes to `main`. Those events do not publish an
-image or deploy the website.
+`.github/workflows/site.yaml` builds Astro and the container on pull requests
+and pushes to `main`. Pull requests never publish an image.
 
-After reviewing a release, set `VERSION` to a fresh `YYYY.MM.DD.N` value. Run the
-workflow manually from `main` with **Publish a container image** enabled to push
-`ghcr.io/pycaster/whenkat.com:<VERSION>`. Treat release tags as immutable: never
-reuse a published version. The image also receives a `sha-<commit>` tag and OCI
-source/revision labels. No `latest` tag is published.
+Every push to `main` publishes `ghcr.io/pycaster/whenkat.com:sha-<commit>`, with
+OCI source and revision labels. There is no version file to bump and no `latest`
+tag. The job summary prints the full reference with its digest. A manual run
+from `main` with **Publish the image again** enabled republishes the same commit.
 
-Image publication also requires approval from `pycaster` in the
-`production-image` environment, which accepts protected branches. The workflow
-still restricts publication to `main`.
+Publishing does not deploy. To put a commit live, open a pull request in the
+private deployment repository that pins `sha-<commit>@sha256:<digest>` in the
+blog Deployment; Argo CD rolls it out after that pull request merges.
 
 The workflow uses its repository-scoped `GITHUB_TOKEN`; no private infrastructure
 repository credentials are needed. GHCR packages initially default to private;
@@ -135,7 +133,7 @@ merging an author's own PR is supported; a second person's approval is not requi
 
 All workflow actions are pinned to reviewed commit SHAs. CI tokens default to
 read-only, fork workflows require approval for external contributors, and only the
-manual release job receives package-write permission after environment approval.
+publish job, which runs on `main`, receives package-write permission.
 The public repository has no cluster or private-repository deployment credentials.
 The private deployment repository selects an explicit image digest, so merging
 website code or publishing a replacement tag cannot by itself change the live site.

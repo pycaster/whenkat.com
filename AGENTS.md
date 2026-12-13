@@ -77,17 +77,16 @@ these two sections. Contact links can be ordinary links, not a third section.
 
 - Push, merge, publish images, or deploy only when the user authorizes that
   step. Source publication and live deployment are separate operations.
-- The site workflow builds on PRs/pushes; image publishing is a manual opt-in
-  from `main`. Publishing does not update the private deployment repository.
-- Use a fresh calendar version in `VERSION` for an authorized release. Do not
-  overwrite a published version. Deployment selects that release separately.
+- The site workflow builds on PRs/pushes. Every push to `main` publishes
+  `ghcr.io/pycaster/whenkat.com:sha-<commit>`; there is no version file.
+  Publishing does not update the private deployment repository: a pull request
+  there pins `sha-<commit>@sha256:<digest>`.
 - Summarize changes, validation, and remaining review items before handoff.
 
 - `main` is protected, including for admins. Publish code through a pull request
   and required checks; do not push directly or bypass protections.
-- Keep action references pinned to full commit SHAs. Image releases require the
-  `production-image` environment and explicit owner approval, in addition to the
-  manual dispatch from `main`. Keep package-write permission confined to that job.
+- Keep action references pinned to full commit SHAs. Only the publish job, on
+  `main`, gets package-write permission.
 - This is an owner-only repository: only `pycaster` contributions are accepted.
   Do not add collaborators. Preserve the trusted, metadata-only owner check;
   never check out PR code in its `pull_request_target` workflow.
