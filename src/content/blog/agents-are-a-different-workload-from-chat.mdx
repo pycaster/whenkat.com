@@ -1,0 +1,132 @@
+---
+title: 'Agents are a different workload from chat'
+description: 'Self-hosting Qwen4 for OpenCode: what broke when my homelab model went from answering questions to running agent loops, and what I changed.'
+pubDate: '2026-12-13'
+---
+
+import ZineDefs from '../../components/ZineDefs.astro';
+import ZineSection from '../../components/ZineSection.astro';
+import setup from '../../assets/diagrams/agents-setup.svg?raw';
+import loop from '../../assets/diagrams/agents-loop.svg?raw';
+import thinking from '../../assets/diagrams/agents-thinking.svg?raw';
+import retryLoop from '../../assets/diagrams/agents-retry-loop.svg?raw';
+
+<ZineDefs />
+
+Not every task needs a frontier model.
+
+I use one to plan the work and to review it. The part in between, writing the code against a clear spec, is where I think a model I host myself is good enough. That's my theory, and I'm testing it.
+
+Along the way it saves money. It also taught me how to host a model for agent work. That turned out to be a different job from hosting one for chat.
+
+<ZineSection svg={setup} label="OpenCode on a Mac and Home Assistant in the cluster both send requests to NGINX Gateway Fabric, then an endpoint picker, then one llama-server pod running Qwen4-35B-A3B across an RTX 3090 and an RTX 4070 Ti Super" caption="Everything reaches the model through the same gateway that serves the rest of the homelab.">
+
+## The setup
+
+The model runs in my homelab Kubernetes cluster. Every app in the cluster, from photos to this blog, sits behind one gateway: NGINX Gateway Fabric, which runs NGINX as its data plane. The gateway is the front door: it terminates TLS, matches hostnames, and forwards each request to the right service.
+
+The model sits behind it too. I first put it there while I was experimenting with the Gateway API Inference Extension. That adds an **endpoint picker** to the gateway, which chooses a model server for each request based on how busy it is. It's a load balancer that understands models.
+
+Two kinds of clients use the model. Home Assistant calls it from inside the cluster to answer questions about the house. [OpenCode](https://github.com/anomalyco/opencode), an open-source coding agent that runs in my terminal, calls it from my Mac over the LAN.
+
+The server has two GPUs that don't match: an RTX 3090 with 24GB and an RTX 4070 Ti Super with 16GB. I wrote about [why VRAM matters more than GPU generation](/blog/episode-02-home-ai-server-gpu) earlier. This is the same constraint showing up again.
+
+I started with vLLM, running a 27B model split across both cards with tensor parallelism. Tensor parallelism splits every layer evenly between the cards. So the 3090 could only use as much memory as the 4070 had, and about 8GB sat unused.
+
+vLLM can split unevenly with pipeline parallelism. I didn't go that way. llama.cpp spreads layers by available memory out of the box. With 4-bit weights, that let me run a bigger model on both cards instead of a smaller one, or spilling to CPU.
+
+The model is Qwen4-35B-A3B. It has 35B parameters, but only about 3B are active for each token. That makes it fast for its size.
+
+The two cards are nearly full. The model and its 512K-token context take about 37GB of the 40GB. There is no room for a second copy of the model, so every client shares this one.
+
+The server handles two requests at a time. Each request gets a **slot**. That covers an agent and Home Assistant at the same time, or two agents. Both slots share the one 512K-token memory pool: a single agent can use all of it, and two requests split it. They also share the GPUs, so when one slot is busy, the other one slows down.
+
+</ZineSection>
+
+<ZineSection svg={loop} label="I give OpenCode one task. OpenCode sends the whole conversation and a list of tools to Qwen4. Qwen4 answers with a tool call, such as read this file. OpenCode runs it against my files and shell, adds the result, and sends everything back. This repeats until the model says it is done." caption="One task, many requests. The model asks; OpenCode does the work.">
+
+## Chat worked fine
+
+Home Assistant's questions are short. So were mine when I asked OpenCode about code. The answers streamed back in a few seconds and I read them as they arrived.
+
+Then I started using OpenCode to run agent loops. That's a different thing from chat, so it's worth saying what it means.
+
+### What an agent actually does
+
+In a chat, I send a message and the model sends back text. I read it, and that's the end of the request.
+
+An agent like OpenCode is a program that sits between me and the model. I give it a task. It sends the model the task, plus a list of tools the model may use: read a file, edit a file, run a command.
+
+The model doesn't answer with text. It answers with a request: "read `scripts/smoke.sh`". OpenCode runs that, adds the result to the conversation, and sends the whole conversation back. The model asks for the next thing. This repeats until the model says it's done.
+
+The model never touches my disk or my shell. It can only ask. It reminds me of a system call: a program can't touch the hardware, so it asks the kernel, and the kernel does the work and hands back the result.
+
+So one task is many requests, not one. Each request carries everything so far, and no person reads them as they stream.
+
+The same model on the same server started failing in ways chat never showed me.
+
+</ZineSection>
+
+<ZineSection svg={thinking} label="With no thinking budget the model thought for 86K characters and made no tool call in 228 seconds; with 4096 tokens it made 1 tool call in 68 seconds; with 8192 tokens it made 2 tool calls in 90 seconds" caption="Same task, same tool, three thinking budgets.">
+
+## The model thought instead of acting
+
+The first problem was thinking. Qwen4 reasons before it answers. In chat, that's useful: a better answer is worth a few extra seconds.
+
+In an agent loop, it designed the whole task in its head and never called a tool. An agent only makes progress through tool calls, so a long think with no tool call is a turn that does nothing.
+
+I measured it against the server directly, with the same large coding task and one `write_file` tool:
+
+| Thinking budget | What happened | Time |
+|---|---|---|
+| Unlimited | 86K characters of reasoning, no tool call, hit the 24K-token output cap | 228 s |
+| 4096 tokens | About 4K tokens of reasoning, then 1 tool call | 68 s |
+| 8192 tokens | About 7.5K tokens of reasoning, then 2 tool calls | 90 s |
+
+A person in a chat would have stopped reading long before 86K characters. The agent just waited. I capped thinking at 8192 tokens. The model still plans, then it acts.
+
+</ZineSection>
+
+<ZineSection svg={retryLoop} label="A loop: the agent sends a 165K-token prompt, the model spends about 60 seconds reading it, the gateway gives up at 60 seconds with a 504, and the agent retries; the 2.9 GB prompt does not fit the 2 GB cache, so every retry starts over" caption="Each piece was a sensible default. Together they made a loop that never succeeded.">
+
+## One long session slowed everything
+
+The second problem is the one that taught me the most.
+
+A model has no memory between requests. An agent re-sends the whole conversation on every turn, including every file it read and every command output. One session grew to about 165K tokens.
+
+Before the model writes its first token, it has to read the whole prompt. That step is called **prefill**. I wrote about [what a model actually reads](/blog/tokens-what-a-model-reads) in the last post. For this prompt, prefill took about 60 seconds.
+
+The gateway had a 60 second read timeout. That is NGINX's default proxy read timeout, and it's sensible for web traffic: no page on this blog should take a minute to start answering. Here it meant the gateway returned a 504 before the model said anything.
+
+OpenCode retried. The server keeps a prompt cache in RAM, so a repeated prompt can skip the prefill. But this prompt's state was 2.9GB and the cache was 2GB. It didn't fit. Every retry paid the full 60 seconds again, and timed out again.
+
+Meanwhile the stuck request held one of the two slots, re-reading the same prompt over and over. The other slot shared the GPUs with it and slowed to 3 to 11 tokens per second. One stuck agent was slowing down everything else that used the model.
+
+If you've run proxies, you've seen this shape before. A request timeout shorter than the backend's work time. Clients that retry. A cache too small for the working set. None of those is a bug on its own. Together they make a retry loop that never succeeds.
+
+</ZineSection>
+
+The fixes were each small:
+
+- A 600 second timeout on the model's routes only. Every other app keeps 60 seconds.
+- A 4GB prompt cache, enough for one long agent prompt plus a few small ones.
+- A 128K-token cap per request, so an oversized prompt fails fast instead of hanging.
+- A lower context limit in OpenCode, so it compacts the conversation before it reaches that cap.
+
+## What's actually different
+
+Looking back, every fix came from the same place. Chat and agents use the same model and the same API, but they behave differently.
+
+| | Chat | Agent loop |
+|---|---|---|
+| Prompt size | Short, grows slowly | Grows every turn, often past 100K tokens |
+| Who waits | A person, who gives up | A program, which retries |
+| Thinking | Helpful before an answer | Can replace the action entirely |
+| Failure | A slow answer | A loop that burns the GPU for nothing |
+
+Tuning for chat means fast first tokens. Tuning for agents means long timeouts, caches sized for the working set, and limits that fail fast.
+
+None of the fixes changed the model. They changed how I served it.
+
+That matters for the theory I started with. If a local model is going to do the building, it has to hold up under the way agents work, not just answer well in a chat. With these fixes, it's holding up so far. I'm now using it to build an agent that keeps this homelab's versions up to date. That's a story for another post.

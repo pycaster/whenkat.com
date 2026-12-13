@@ -1,0 +1,34 @@
+<svg viewBox="0 0 400 605" xmlns="http://www.w3.org/2000/svg">
+  <g filter="url(#zwob)">
+    <rect x="20" y="10" width="170" height="58" class="ln"/>
+    <rect x="210" y="10" width="170" height="58" class="ln"/>
+    <path d="M105 72 L172 108" class="ln" marker-end="url(#zah)"/>
+    <path d="M295 72 L228 108" class="ln" marker-end="url(#zah)"/>
+    <rect x="60" y="114" width="280" height="62" class="ln"/>
+    <path d="M200 180 V206" class="ln" marker-end="url(#zah)"/>
+    <rect x="90" y="212" width="220" height="58" class="ln"/>
+    <path d="M200 274 V300" class="ln" marker-end="url(#zah)"/>
+    <rect x="30" y="306" width="340" height="146" class="thick"/>
+    <path d="M140 456 L118 490" class="ln" marker-end="url(#zah)"/>
+    <path d="M260 456 L282 490" class="ln" marker-end="url(#zah)"/>
+    <rect x="30" y="496" width="160" height="58" class="ln"/>
+    <rect x="210" y="496" width="160" height="58" class="ln"/>
+  </g>
+  <text x="105" y="36" text-anchor="middle">OpenCode</text>
+  <text x="105" y="58" text-anchor="middle" class="sm">on my Mac</text>
+  <text x="295" y="36" text-anchor="middle">Home Assistant</text>
+  <text x="295" y="58" text-anchor="middle" class="sm">in the cluster</text>
+  <text x="200" y="140" text-anchor="middle">NGINX Gateway Fabric</text>
+  <text x="200" y="164" text-anchor="middle" class="sm">read timeout 60 s, now 600 s</text>
+  <text x="200" y="238" text-anchor="middle">endpoint picker</text>
+  <text x="200" y="260" text-anchor="middle" class="sm">chooses a model server</text>
+  <text x="200" y="342" text-anchor="middle" class="big">llama-server</text>
+  <text x="200" y="374" text-anchor="middle" class="sm">Qwen4-35B-A3B, 4-bit weights</text>
+  <text x="200" y="400" text-anchor="middle" class="sm">2 slots share one 512K-token pool</text>
+  <text x="200" y="426" text-anchor="middle" class="sm">prompt cache in RAM: 2 GB, now 4 GB</text>
+  <text x="110" y="522" text-anchor="middle">RTX 3090</text>
+  <text x="110" y="544" text-anchor="middle" class="sm">24 GB</text>
+  <text x="290" y="522" text-anchor="middle">4070 Ti Super</text>
+  <text x="290" y="544" text-anchor="middle" class="sm">16 GB</text>
+  <text x="200" y="590" text-anchor="middle" class="q">one pod, both GPUs</text>
+</svg>

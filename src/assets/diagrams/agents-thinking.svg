@@ -1,0 +1,20 @@
+<svg viewBox="0 0 400 330" xmlns="http://www.w3.org/2000/svg">
+  <g filter="url(#zwob)">
+    <rect x="20" y="44" width="340" height="26" class="thick"/>
+    <path d="M360 44 V70 M372 40 V74" class="ln"/>
+    <rect x="20" y="144" width="56" height="26" class="ln"/>
+    <path d="M84 157 H128" class="ln" marker-end="url(#zah)"/>
+    <rect x="20" y="244" width="104" height="26" class="ln"/>
+    <path d="M132 257 H176" class="ln" marker-end="url(#zah)"/>
+  </g>
+  <text x="20" y="32">no budget</text>
+  <text x="20" y="98" class="sm">86K characters of thinking, then the cap</text>
+  <text x="20" y="120" class="q">no tool call, 228 s</text>
+  <text x="20" y="134">4096 tokens</text>
+  <text x="138" y="163">1 tool call</text>
+  <text x="20" y="196" class="q">68 s</text>
+  <text x="20" y="234">8192 tokens</text>
+  <text x="186" y="263">2 tool calls</text>
+  <text x="20" y="296" class="q">90 s</text>
+  <text x="20" y="322" class="sm">bar = how long it thought</text>
+</svg>
