@@ -1,0 +1,26 @@
+<svg viewBox="0 0 400 445" xmlns="http://www.w3.org/2000/svg">
+  <g filter="url(#zwob)">
+    <rect x="20" y="10" width="160" height="58" class="ln"/>
+    <rect x="220" y="10" width="160" height="58" class="ln"/>
+    <path d="M100 72 L140 106" class="ln" marker-end="url(#zah)"/>
+    <path d="M290 74 L262 106" class="ln" marker-start="url(#zah)" marker-end="url(#zah)"/>
+    <rect x="60" y="112" width="280" height="58" class="thick"/>
+    <path d="M120 176 V294" class="ln" marker-end="url(#zah)"/>
+    <path d="M280 294 V176" class="ln" marker-end="url(#zah)"/>
+    <rect x="60" y="300" width="280" height="58" class="ln"/>
+  </g>
+  <text x="100" y="36" text-anchor="middle">me</text>
+  <text x="100" y="58" text-anchor="middle" class="sm">one task</text>
+  <text x="300" y="36" text-anchor="middle">files, shell</text>
+  <text x="300" y="58" text-anchor="middle" class="sm">OpenCode runs it</text>
+  <text x="200" y="140" text-anchor="middle">OpenCode</text>
+  <text x="200" y="162" text-anchor="middle" class="sm">keeps the conversation</text>
+  <text x="130" y="230" class="sm">all of it</text>
+  <text x="270" y="230" text-anchor="end" class="sm">a tool call</text>
+  <text x="130" y="254" class="q">+ tools</text>
+  <text x="270" y="254" text-anchor="end" class="q">read this</text>
+  <text x="200" y="328" text-anchor="middle">Qwen4</text>
+  <text x="200" y="350" text-anchor="middle" class="sm">can only ask</text>
+  <text x="200" y="398" text-anchor="middle" class="q">repeat until the model says done</text>
+  <text x="200" y="428" text-anchor="middle" class="sm">every lap, the conversation is longer</text>
+</svg>

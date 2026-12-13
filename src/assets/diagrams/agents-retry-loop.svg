@@ -1,0 +1,23 @@
+<svg viewBox="0 0 400 470" xmlns="http://www.w3.org/2000/svg">
+  <g filter="url(#zwob)">
+    <rect x="80" y="10" width="290" height="58" class="ln"/>
+    <path d="M225 72 V98" class="ln" marker-end="url(#zah)"/>
+    <rect x="80" y="104" width="290" height="58" class="ln"/>
+    <path d="M225 166 V192" class="ln" marker-end="url(#zah)"/>
+    <rect x="80" y="198" width="290" height="58" class="thick"/>
+    <path d="M225 260 V286" class="ln" marker-end="url(#zah)"/>
+    <rect x="80" y="292" width="290" height="58" class="ln"/>
+    <path d="M76 321 H36 V39 H72" class="ln" marker-end="url(#zah)"/>
+  </g>
+  <text x="225" y="36" text-anchor="middle">agent sends the prompt</text>
+  <text x="225" y="58" text-anchor="middle" class="sm">about 165K tokens</text>
+  <text x="225" y="130" text-anchor="middle">model reads all of it</text>
+  <text x="225" y="152" text-anchor="middle" class="sm">prefill: about 60 s</text>
+  <text x="225" y="224" text-anchor="middle">gateway gives up at 60 s</text>
+  <text x="225" y="246" text-anchor="middle" class="sm">504, before the first token</text>
+  <text x="225" y="318" text-anchor="middle">agent retries</text>
+  <text x="225" y="340" text-anchor="middle" class="sm">2.9 GB prompt, 2 GB cache</text>
+  <text x="20" y="392" class="q">nothing was cached, so every</text>
+  <text x="20" y="416" class="q">retry paid the full 60 s again</text>
+  <text x="20" y="452" class="sm">meanwhile the other slot: 3 to 11 tokens/s</text>
+</svg>
